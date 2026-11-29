@@ -177,7 +177,9 @@ void NoiseProc::AddNoiseHit(DS::MCPMT *mcpmt, DS::PMTInfo *pmtinfo, double hitti
   // Modify these to check the pmt time and charge model
 
   photon->SetFrontEndTime(fPMTTime[pmtinfo->GetModel(mcpmt->GetID())]->PickTime(hittime));
-  photon->SetCharge(fPMTCharge[pmtinfo->GetModel(mcpmt->GetID())]->PickCharge());
+  // Same charge scale as the photoelectrons of real photons (Gsim::AddMCPhoton)
+  double chargeScale = DS::RunStore::GetCurrentRun()->GetChannelStatus()->GetChargeScaleByPMTID(mcpmt->GetID());
+  photon->SetCharge(chargeScale * fPMTCharge[pmtinfo->GetModel(mcpmt->GetID())]->PickCharge());
   mcpmt->SortMCPhotons();
 
   return;

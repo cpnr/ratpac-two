@@ -210,8 +210,9 @@ void AfterPulseProc::DetectAfterPulses(DS::MC* mc, DS::PMTInfo* pmtinfo, const u
           photoelectron->SetHitTime(time);
           photoelectron->SetAfterPulse(true);
           photoelectron->SetDarkHit(false);
-          // Previously the charge was just set to 1, but should sample from appropriate dist?
-          photoelectron->SetCharge(fPMTCharge[pmtinfo->GetModel(mcpmt->GetID())]->PickCharge());
+          // Same charge PDF and charge scale as the photoelectrons of real photons (Gsim::AddMCPhoton)
+          double chargeScale = DS::RunStore::GetCurrentRun()->GetChannelStatus()->GetChargeScaleByPMTID(mcpmt->GetID());
+          photoelectron->SetCharge(chargeScale * fPMTCharge[pmtinfo->GetModel(mcpmt->GetID())]->PickCharge());
           // Previously a bespoke routine to sample from the time distribution, now just use the standard method a la
           // NoiseProc Is this double counting the smearing?
           photoelectron->SetFrontEndTime(fPMTTime[pmtinfo->GetModel(mcpmt->GetID())]->PickTime(time));
