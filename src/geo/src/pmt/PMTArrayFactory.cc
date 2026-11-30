@@ -100,10 +100,16 @@ G4VPhysicalVolume *PMTArrayFactory::Construct(DBLinkPtr table) {
   std::vector<G4ThreeVector> pos(end_idx - start_idx + 1), dir(end_idx - start_idx + 1);
   std::vector<int> ptypes(end_idx - start_idx + 1);
   std::vector<int> channels(end_idx - start_idx + 1);
+  // Per-PMT values of the PMTs built here (start_idx..end_idx), indexed like pos and dir
+  std::vector<double> effcorrs(end_idx - start_idx + 1), noiserates(end_idx - start_idx + 1),
+      afterpulse_fraction(end_idx - start_idx + 1);
   for (int idx = start_idx, i = 0; idx <= end_idx; idx++, i++) {
     pos[i] = pmtinfo_pos[idx];
     ptypes[i] = pmtinfo_types[idx];
     channels[i] = pmtinfo_channel_numbers[idx];
+    effcorrs[i] = pmtinfo_effcorrs[idx];
+    noiserates[i] = pmtinfo_noiserates[idx];
+    afterpulse_fraction[i] = pmtinfo_afterpulse_fraction[idx];
     if (rescale_radius) {
       pos[i].setMag(new_radius);
     }
@@ -121,8 +127,7 @@ G4VPhysicalVolume *PMTArrayFactory::Construct(DBLinkPtr table) {
     }
   }
 
-  return ConstructPMTs(table, pos, dir, ptypes, channels, pmtinfo_effcorrs, pmtinfo_noiserates,
-                       pmtinfo_afterpulse_fraction);
+  return ConstructPMTs(table, pos, dir, ptypes, channels, effcorrs, noiserates, afterpulse_fraction);
 }
 
 }  // namespace RAT
